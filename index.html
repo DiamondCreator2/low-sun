@@ -38,6 +38,13 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 #s_go span{white-space:nowrap}@media (pointer:coarse),(max-width:600px){#s_go span{display:none}}@media (max-height:480px){#start header p,#s_say{display:none}#s_name{font-size:64px}#s_map{top:6vh;height:88vh}}@media (prefers-reduced-motion:reduce){#s_map .lit,#s_map .done{transition:none}#s_view img{transition-duration:.25s}}
 #by{position:fixed;z-index:3;right:max(68px,3vw);bottom:max(22px,3.4vh);text-align:right;font-size:var(--by);font-weight:600;line-height:1.3;letter-spacing:-.005em;text-shadow:0 0 2px #0b1428b0,0 0 9px #0b142899,0 1px 22px #0b142880;pointer-events:none}#by b{font-weight:inherit}#by a{color:inherit;font-weight:700;text-underline-offset:.18em;text-decoration-thickness:1px}#by span{display:block}@media (max-width:860px){:root{--by:clamp(13px,1.7vh,16px)}#by b{display:block}#points{bottom:calc(max(22px,3.4vh) + var(--by)*3.9 + 1.6vh)}}@media (max-height:480px){body:has(#start:not([hidden]):not(.gone)) #by{left:max(28px,3vw);right:auto;top:calc(max(24px,4vh) + 36px);bottom:auto;text-align:left}body:has(#start:not([hidden]):not(.gone)) #by b{display:inline}}body:has(#start:not([hidden]):not(.gone)) #by a,.over #by a{pointer-events:auto}#by a:hover{color:#ffcf85}
 #veil{position:fixed;inset:0;background:#fff3d6;opacity:0;pointer-events:none}
+#perf_btn{position:fixed;left:50%;transform:translateX(-50%);top:max(14px,2vh);z-index:20;padding:6px 12px;border:1.5px solid #fff7e880;border-radius:8px;background:#0b142899;color:#fff7e8;font:550 13px/1 inherit;cursor:pointer;opacity:.85;transition:opacity .2s,border-color .15s,color .15s}#perf_btn:hover{opacity:1;border-color:#ffcf6b;color:#ffcf6b}.clean #perf_btn{opacity:0;pointer-events:none}
+#perf{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(14px,2vh) + 38px);z-index:20;width:280px;max-height:calc(100vh - 70px);overflow-y:auto;background:#0d121ce8;border:1px solid #fff7e833;border-radius:12px;padding:14px;font-size:13px;backdrop-filter:blur(8px);user-select:none}#perf[hidden]{display:none}
+#perf h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}#perf h3 button{background:none;border:0;color:#fff7e8;font-size:16px;cursor:pointer;padding:0 4px}
+#perf .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}#perf .presets button{padding:6px 4px;border:1px solid #fff7e840;border-radius:6px;background:#1a2234;color:#fff7e8;font:600 12px/1 inherit;cursor:pointer}#perf .presets button:hover{border-color:#ffcf6b;color:#ffcf6b}
+#perf label{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px}#perf .val{min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums;opacity:.85;font-size:12px}
+#perf select,#perf input[type=range]{accent-color:#ffcf6b;background:#1a2234;color:#fff7e8;border:1px solid #fff7e840;border-radius:4px;padding:2px 4px}#perf input[type=range]{width:118px;padding:0}#perf input[type=checkbox]{accent-color:#ffcf6b;width:15px;height:15px;cursor:pointer}
+#perf .note{margin-top:8px;font-size:11px;opacity:.7;line-height:1.35}
 </style></head>
 <body><canvas id="c"></canvas><div id="veil"></div>
 <div id="speed" class="hud"><span id="mph">0</span><small>mph</small></div><div id="place" class="hud"><b>4th</b><small>of 4</small></div><button id="auto" class="hud" type="button" role="switch" aria-checked="false">Auto ride <b>off</b></button><button id="jump" class="hud" type="button">Jump</button><div id="points" class="hud"><span id="x"></span><span id="pts">0</span></div><div id="sl" class="hud"><span id="slm"></span></div>
@@ -46,7 +53,7 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <!-- the letters stand here unseen from the start, or the first word of a ride costs a picture while they are made -->
 <div id="pop" class="hud"><b>Hold space, Sharp bend, +0123456789</b><span>to slide through the bend, Close pass, Passed Nico, Gribo, Gary</span></div>
 <div id="end" class="hud off"><b id="e_who"></b><span id="e_by"></span><div id="e_sums"><div><b id="e_t"></b><span id="e_t_"></span></div><div><b id="e_a"></b><span id="e_a_"></span></div><div><b id="e_b"></b><span id="e_b_"></span></div></div><p id="e_go"><kbd>space</kbd> <span id="e_do"></span><span class="leave"> &nbsp; <kbd>N</kbd> another course</span></p></div>
-<div id="tip" class="hud off"><p><kbd>←</kbd> <kbd>→</kbd> steer &nbsp; hold <kbd>↑</kbd> to tuck &nbsp; <kbd>space</kbd> slide: tap to tighten your line, hold to slow down &nbsp; <kbd>J</kbd> jump</p><p class="more"><kbd>R</kbd> start over &nbsp; <kbd>N</kbd> another course &nbsp; <kbd>O</kbd> auto ride &nbsp; <kbd>C</kbd> film a clip &nbsp; <span id="hx" hidden><kbd>X</kbd> HDR &nbsp; </span><kbd>H</kbd> hide this</p></div>
+<div id="tip" class="hud off"><p><kbd>←</kbd> <kbd>→</kbd> steer &nbsp; hold <kbd>↑</kbd> to tuck &nbsp; <kbd>space</kbd> slide: tap to tighten your line, hold to slow down &nbsp; <kbd>J</kbd> jump</p><p class="more"><kbd>R</kbd> start over &nbsp; <kbd>N</kbd> another course &nbsp; <kbd>O</kbd> auto ride &nbsp; <kbd>C</kbd> film a clip &nbsp; <span id="hx" hidden><kbd>X</kbd> HDR &nbsp; </span><kbd>G</kbd> settings &nbsp; <kbd>H</kbd> hide this</p></div>
 <div id="card" hidden><span id="cardt"></span><button id="save">Save</button><button id="shut">Close</button></div>
 <div id="hold" hidden><b>Paused</b><span>any key goes on &nbsp; <span class="leave"><kbd>N</kbd> another course</span></span></div>
 <pre id="fps" hidden></pre><div id="msg">Loading</div>
@@ -54,4 +61,71 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <main id="start" hidden><div id="s_view"></div><header><h1>Low Sun</h1><p>Beat Nico, Gribo and Gary to the bottom</p><button id="s_zip" type="button">Download code</button></header>
 <div id="s_map" role="radiogroup" aria-label="Course"><svg aria-hidden="true"><polyline class="edge"/><polyline class="all"/><polyline class="lit"/><polyline class="done"/></svg></div>
 <section id="s_road"><h2 id="s_name"></h2><p id="s_say"></p><p id="s_sums"></p><div id="s_go"><button id="s_ride" type="button">Ride</button><button id="s_auto" type="button" role="switch" aria-checked="false">Auto ride <b>off</b></button><span><kbd>space</kbd> ride &nbsp; <kbd>↑</kbd> <kbd>↓</kbd> choose a course</span></div><div id="s_load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" hidden>Loading</div></section></main>
+<button id="perf_btn" type="button">Settings (G)</button>
+<div id="perf" hidden>
+  <h3><span>Performance</span><button id="perf_x" type="button" aria-label="Close settings">✕</button></h3>
+  <div class="presets">
+    <button type="button" data-p="ultra">Ultra</button>
+    <button type="button" data-p="balanced">Med</button>
+    <button type="button" data-p="fast">Fast</button>
+    <button type="button" data-p="potato">Potato</button>
+  </div>
+  <label>Scale <span id="v_scale" class="val"></span><input id="p_scale" type="range" min="0.5" max="1" step="0.05"></label>
+  <label>Draw Dist <span id="v_dist" class="val"></span><input id="p_dist" type="range" min="0.4" max="1" step="0.05"></label>
+  <label>FPS Cap
+    <select id="p_fps"><option value="0">Auto</option><option value="30">30</option><option value="40">40</option><option value="60">60</option></select>
+  </label>
+  <label>Rivals
+    <select id="p_rivals"><option value="3">All (3)</option><option value="1">1 (Nico)</option><option value="0">Off</option></select>
+  </label>
+  <label>Shadows*
+    <select id="p_shres"><option value="2048">2048</option><option value="1024">1024</option><option value="512">512</option></select>
+  </label>
+  <label>Upscaling <input id="p_upscale" type="checkbox"></label>
+  <label>Fine Shadows <input id="p_fine" type="checkbox"></label>
+  <label>Ambient Occlusion <input id="p_ao" type="checkbox"></label>
+  <label>Volumetric Haze <input id="p_haze" type="checkbox"></label>
+  <label>Bloom / Glow <input id="p_glow" type="checkbox"></label>
+  <label>Cloth Physics <input id="p_cloth" type="checkbox"></label>
+  <label>Grass <input id="p_grass" type="checkbox"></label>
+  <label>Dust Particles <input id="p_dust" type="checkbox"></label>
+  <div class="note">*Shadow resolution applies after reload.</div>
+</div>
+<script type="module">
+  import {settings, updateSettings, applyPreset, onSettings} from './settings.js';
+  const $ = id => document.getElementById(id);
+  const sync = s => {
+    $('p_scale').value = s.scale; $('v_scale').textContent = Math.round(s.scale * 100) + '%';
+    $('p_dist').value = s.drawDist; $('v_dist').textContent = Math.round(s.drawDist * 100) + '%';
+    $('p_fps').value = String(s.fps);
+    $('p_rivals').value = String(s.rivals);
+    $('p_shres').value = String(s.shadowRes);
+    $('p_upscale').checked = s.upscale;
+    $('p_fine').checked = s.fineShadows;
+    $('p_ao').checked = s.ao;
+    $('p_haze').checked = s.haze;
+    $('p_glow').checked = s.glow;
+    $('p_cloth').checked = s.cloth;
+    $('p_grass').checked = s.grass;
+    $('p_dust').checked = s.dust;
+  };
+  sync(settings);
+  onSettings(sync);
+  $('perf_btn').onclick = e => { e.currentTarget.blur(); $('perf').hidden = !$('perf').hidden; };
+  $('perf_x').onclick = e => { e.currentTarget.blur(); $('perf').hidden = true; };
+  document.querySelectorAll('#perf [data-p]').forEach(b => b.onclick = e => { e.currentTarget.blur(); applyPreset(b.dataset.p); });
+  $('p_scale').oninput = e => updateSettings({scale: +e.target.value});
+  $('p_dist').oninput = e => updateSettings({drawDist: +e.target.value});
+  $('p_fps').onchange = e => updateSettings({fps: +e.target.value});
+  $('p_rivals').onchange = e => updateSettings({rivals: +e.target.value});
+  $('p_shres').onchange = e => updateSettings({shadowRes: +e.target.value});
+  $('p_upscale').onchange = e => updateSettings({upscale: e.target.checked});
+  $('p_fine').onchange = e => updateSettings({fineShadows: e.target.checked});
+  $('p_ao').onchange = e => updateSettings({ao: e.target.checked});
+  $('p_haze').onchange = e => updateSettings({haze: e.target.checked});
+  $('p_glow').onchange = e => updateSettings({glow: e.target.checked});
+  $('p_cloth').onchange = e => updateSettings({cloth: e.target.checked});
+  $('p_grass').onchange = e => updateSettings({grass: e.target.checked});
+  $('p_dust').onchange = e => updateSettings({dust: e.target.checked});
+</script>
 <script type="module" src="main.js"></script></body></html>
